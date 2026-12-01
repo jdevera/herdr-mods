@@ -13,7 +13,16 @@ function harness(connected = false) {
     const icons = [];
     const commands = [];
     const live = {
-        spaces: [{ id: "space", active: true, branch: "main", machine: null }],
+        spaces: [
+            {
+                id: "space",
+                name: "work",
+                folder: "/work",
+                active: true,
+                branch: "main",
+                machine: null,
+            },
+        ],
         agents: [],
         panes: [],
         focus: { space: "space", terminal: "t1" },
@@ -60,6 +69,18 @@ function harness(connected = false) {
         window: () => ({ platform: "macos" }),
         run: (...args) => commands.push(args),
         openOverlay() {},
+        hc: async () => ({
+            code: 0,
+            stdout: JSON.stringify({
+                machines: [
+                    {
+                        name: "remote-example",
+                        host: "example-host",
+                        target: "user@remote-example",
+                    },
+                ],
+            }),
+        }),
     };
     const clean = (file) =>
         readFileSync(join(__dirname, "..", file), "utf8").replace(
@@ -78,8 +99,11 @@ function harness(connected = false) {
         context,
     );
     const mod = new context.Mod();
-    mod.init();
-    return { mod, state, writes, icons, live, commands, context };
+    const cx = { spawn: (fn) => (cx.task = fn(cx)), notify() {} };
+    const render = mod.render.bind(mod);
+    mod.render = () => render(cx);
+    mod.init({}, cx);
+    return { mod, cx, state, writes, icons, live, commands, context };
 }
 
 test("standalone use needs no status bar and retains its own assets and actions", () => {
@@ -128,7 +152,7 @@ test("registration is changed-only, follows new bar sessions, and unregisters sa
     assert.equal(h.state.get(key), null);
 });
 
-test("live data changes publish the current component without a polling timer", () => {
+test("live data changes publish the current component without a polling timer", async () => {
     const h = harness(true);
     h.state.set("status-bar.v1.test.request", { api: 1, session: "live" });
     h.mod.render();
@@ -137,10 +161,29 @@ test("live data changes publish the current component without a polling timer", 
         h.live.spaces[0].machine = "remote-example";
         h.mod.render();
         assert.equal(current().label, "remote-example");
+        assert.match(current().tooltip, /another computer: remote-example$/);
+        await h.cx.task;
+        h.mod.render();
+        assert.equal(
+            current().tooltip,
+            "Space “work” is on another computer: example-host (user@remote-example)",
+        );
+        h.live.spaces[0].machine = null;
+        h.mod.render();
+        assert.equal(current().tooltip, "Space “work” is on this computer");
     } else if (name === "status-branch") {
         h.live.panes = [{ terminal: "t1", branch: "focused-branch" }];
         h.mod.render();
         assert.equal(current().label, "focused-branch");
+        h.live.focus.cwd = "/work/sub";
+        h.mod.render();
+        assert.equal(
+            current().tooltip,
+            "Git branch focused-branch in /work/sub",
+        );
+        h.live.panes = [];
+        h.mod.render();
+        assert.equal(current().tooltip, "Git branch main in /work");
         h.live.panes = [];
         h.live.spaces[0].branch = null;
         h.mod.render();
@@ -153,5 +196,6 @@ test("live data changes publish the current component without a polling timer", 
         assert.equal(current().detail.color, "blocked");
     } else {
         assert.equal(current().label, "⌘⇧P  commands");
+        assert.equal(current().tooltip, "Open the command palette (⌘⇧P)");
     }
 });

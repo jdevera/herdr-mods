@@ -4,8 +4,9 @@ The active space’s machine name, or This computer. Compact form uses its compu
 
 **Status-bar-compatible mod — API v1. Also works standalone.**
 The configurable `status-bar` is required only for bar placement. This complete
-folder works independently without that package. It runs no external commands
-or network requests; it reads Herdr live state.
+folder works independently without that package. It reads Herdr live state. For a
+space on another computer it runs `hc machine ls` once to show the real host name
+in the tooltip. It makes no network requests.
 
 ## Use independently
 

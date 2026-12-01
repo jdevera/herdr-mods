@@ -19,10 +19,12 @@ export default class BranchStatus extends View {
             spaces().find((space) => space.active);
         const pane = panes().find((pane) => pane.terminal === focus?.terminal);
         const label = pane?.branch ?? space?.branch;
+        const folder = pane?.branch ? (focus?.cwd ?? pane.cwd) : space?.folder;
+        const place = folder ? ` in ${folder}` : "";
         const item = label
             ? {
                   label,
-                  tooltip: label,
+                  tooltip: `Git branch ${label}${place}`,
                   icon: "mods/workspace-chrome/branch.svg",
                   minWidth: 64,
                   maxWidth: 240,

@@ -41,7 +41,7 @@ export default class CommandsStatus extends View {
         const item = {
             label: key ? `${key}  commands` : "commands",
             compactLabel: "",
-            tooltip: key ? `Commands (${key})` : "Commands",
+            tooltip: `Open the command palette${key ? ` (${key})` : ""}`,
             compactIcon: "mods/status-commands/icons/commands.svg",
             color: "dim",
             priority: 10,
