@@ -9,7 +9,7 @@ or network requests; it reads Herdr live state.
 
 ## Use independently
 
-Install this complete folder with its license, provenance, client and icons.
+Install this complete folder with its license, provenance, and client.
 Place a block in a personal layout:
 
 ```json

@@ -119,8 +119,10 @@ Review `git diff` in the checkout and run `prek run --all-files` before committi
 Do not add the whole Herdr app home. Avoid chezmoi's reserved filename prefixes
 such as `private_`, `executable_`, and `run_` for ordinary source files.
 For conflicts, inspect diff and use merge or choose which copy to keep.
-Removing a source file does not automatically delete its installed copy; remove
-obsolete files explicitly after reviewing them.
+Removing a source file does not automatically delete its installed copy. Add its
+path, relative to the Herdr app home, to `.chezmoiremove` at the repository root.
+The next apply on each machine deletes it. Keep the entry while any machine may
+still have the old file.
 
 ## Profile locations and testing
 

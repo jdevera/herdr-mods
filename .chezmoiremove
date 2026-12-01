@@ -1,0 +1,6 @@
+# Files dropped from the mods. Apply deletes installed copies on every machine.
+# Keep an entry while any machine may still have the old file.
+mods/status-agents/icons/agents.svg
+mods/status-branch/icons/branch.svg
+mods/status-computer/icons/computer.svg
+mods/status-computer/icons/server.svg

@@ -39,6 +39,7 @@ test(
             "mods",
             "scripts",
             ".chezmoiignore",
+            ".chezmoiremove",
             ".chezmoiscripts",
         ]) {
             cpSync(join(PROJECT, file), join(source, file), {
@@ -121,6 +122,18 @@ test(
 
         write(destination, "layouts/mine.json", "my layout");
         write(destination, "mods/unrelated/main.js", "unrelated");
+
+        const removed = [
+            "mods/status-agents/icons/agents.svg",
+            "mods/status-branch/icons/branch.svg",
+            "mods/status-computer/icons/computer.svg",
+            "mods/status-computer/icons/server.svg",
+        ];
+
+        for (const path of removed) {
+            write(destination, path, "obsolete");
+        }
+
         ok("apply", "--dry-run", "--no-tty");
         assert.equal(
             existsSync(join(destination, "mods/pr-panel/main.js")),
@@ -128,6 +141,10 @@ test(
         );
         ok("apply", "--no-tty");
         assert.equal(existsSync(join(destination, "README.md")), false);
+
+        for (const path of removed) {
+            assert.equal(existsSync(join(destination, path)), false, path);
+        }
 
         for (const path of excluded) {
             assert.equal(
