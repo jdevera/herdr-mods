@@ -9,6 +9,7 @@ import {
     checking,
     theme,
     layout,
+    settings,
     run,
     closeOverlay,
     nextCommand,
@@ -39,6 +40,11 @@ function validItem(item) {
                 typeof item.detail.label === "string" &&
                 typeof item.detail.color === "string"))
     );
+}
+
+// Reported sizes are window pixels; layout widths are scaled by the zoom.
+function layoutWidth(size) {
+    return size.width / (settings().zoom ?? 1);
 }
 
 export default class StatusBar extends View {
@@ -150,29 +156,37 @@ export default class StatusBar extends View {
             .bg(theme().surface);
     }
 
+    probeId(id, variant, signature) {
+        return `measure-${id}-${variant}-${this.session}-${signature}`;
+    }
+
     measure(item, variant, signature) {
-        return h_flex()
-            .id(`measure-${item.id}-${variant}`)
-            .flex_none()
-            .on_size_change((size, cx) => {
-                const key = `${item.id}:${variant}`;
-                const width = Math.ceil(size.width);
-                const previous = this.widths.get(key);
-                if (
-                    previous?.signature === signature &&
-                    previous.width === width
+        return (
+            h_flex()
+                // Sizes are reported only on change. A new session or description
+                // needs a new element, or its unchanged width is never reported.
+                .id(this.probeId(item.id, variant, signature))
+                .flex_none()
+                .on_size_change((size, cx) => {
+                    const key = `${item.id}:${variant}`;
+                    const width = layoutWidth(size);
+                    const previous = this.widths.get(key);
+                    if (
+                        previous?.signature === signature &&
+                        previous.width === width
+                    )
+                        return;
+                    this.widths.set(key, { signature, width });
+                    cx.notify();
+                })
+                .child(
+                    renderItem(item, {
+                        id: `probe-${item.id}-${variant}`,
+                        variant,
+                        measure: true,
+                    }),
                 )
-                    return;
-                this.widths.set(key, { signature, width });
-                cx.notify();
-            })
-            .child(
-                renderItem(item, {
-                    id: `probe-${item.id}-${variant}`,
-                    variant,
-                    measure: true,
-                }),
-            );
+        );
     }
 
     render() {
@@ -233,7 +247,12 @@ export default class StatusBar extends View {
                             renderItem(item, {
                                 id: `item-${item.id}`,
                                 variant: item.variant,
-                                width: item.width,
+                                // Unshortened items keep their natural width.
+                                width:
+                                    item.variant === "compact" ||
+                                    item.width < item.fullWidth
+                                        ? Math.ceil(item.width)
+                                        : undefined,
                             }),
                         ),
                 );
@@ -281,7 +300,7 @@ export default class StatusBar extends View {
             .border_t(1)
             .border_color(t.border)
             .on_size_change((size, cx) => {
-                const width = Math.floor(size.width);
+                const width = layoutWidth(size);
                 if (this.width === width) return;
                 this.width = width;
                 cx.notify();

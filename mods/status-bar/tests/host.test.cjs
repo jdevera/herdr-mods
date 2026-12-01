@@ -40,6 +40,7 @@ function harness(options = {}) {
         checking: () => false,
         props: () => options,
         theme: () => ({}),
+        settings: () => ({ zoom: options.zoom ?? 1 }),
         shared: (key) => state.get(key),
         setShared: (key, value) => state.set(key, value),
         layout: () => tree,
@@ -102,6 +103,14 @@ function find(tree, id) {
     }
 }
 
+function findProbe(tree, id, variant) {
+    if (tree?.elementId?.startsWith?.(`measure-${id}-${variant}-`)) return tree;
+    for (const child of tree?.nodes ?? []) {
+        const found = findProbe(child, id, variant);
+        if (found) return found;
+    }
+}
+
 test("host accepts only current registrations and drops an absent PR without a slot", () => {
     const h = harness();
     h.mod.width = 1200;
@@ -126,12 +135,34 @@ test("intrinsic measurements update only when their size changes", () => {
     const h = harness();
     h.publish("branch", { label: "long branch", minWidth: 64 });
     const tree = h.mod.render();
-    const measure = find(tree, "measure-branch-full");
+    const measure = findProbe(tree, "branch", "full");
     const initial = h.notifications();
     measure.sizeChanged({ width: 210, height: 24 }, h.cx);
     measure.sizeChanged({ width: 210, height: 24 }, h.cx);
     assert.equal(h.notifications(), initial + 1);
     assert.equal(h.mod.widths.get("branch:full").width, 210);
+});
+
+test("changed descriptions are measured by a new element", () => {
+    const h = harness();
+    h.publish("branch", { label: "main" });
+    const before = findProbe(h.mod.render(), "branch", "full").elementId;
+    assert.equal(findProbe(h.mod.render(), "branch", "full").elementId, before);
+    h.publish("branch", { label: "main", tooltip: "changed" });
+    assert.notEqual(
+        findProbe(h.mod.render(), "branch", "full").elementId,
+        before,
+    );
+});
+
+test("sizes reported in window pixels are converted to layout pixels", () => {
+    const h = harness({ zoom: 1.2 });
+    h.publish("branch", { label: "main" });
+    const tree = h.mod.render();
+    findProbe(tree, "branch", "full").sizeChanged({ width: 120 }, h.cx);
+    find(tree, "status-bar-root").sizeChanged({ width: 1200 }, h.cx);
+    assert.equal(Math.round(h.mod.widths.get("branch:full").width), 100);
+    assert.equal(Math.round(h.mod.width), 1000);
 });
 
 test("stock switch selects just its stack child and works in both directions", () => {
