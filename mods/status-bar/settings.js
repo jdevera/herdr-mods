@@ -6,8 +6,8 @@ import { readdir } from "fs/promises";
 export const DEFAULTS = {
     left: ["computer", "branch", "pr", "agents"],
     right: ["commands"],
-    gap: 10,
-    padding: 10,
+    gap: 16,
+    padding: 14,
     components: {},
 };
 const object = (value) =>

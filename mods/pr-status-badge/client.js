@@ -25,6 +25,8 @@ export function performAction(action, cx) {
     else if (action?.overlay) openOverlay(action.overlay);
 }
 
+const HOVER_PADDING = 4;
+
 // The standalone mod and the bar share presentation and actions.
 export function renderItem(item, options = {}) {
     const t = theme();
@@ -33,9 +35,18 @@ export function renderItem(item, options = {}) {
     const color = t[item.color] ?? t.muted;
     const actionable = Boolean(item.action) && !options.measure;
     const id = options.id ?? "status-item";
-    const content = h_flex().items_center().gap(5).min_w(0);
+    const content = h_flex().items_center().gap(6).min_w(0);
 
-    if (item.icon) content.child(svg(item.icon).size(13).flex_none());
+    const icon = compact ? (item.compactIcon ?? item.icon) : item.icon;
+    if (icon) content.child(svg(icon).size(13).flex_none());
+    if (item.dot)
+        content.child(
+            div()
+                .size(6)
+                .rounded(3)
+                .flex_none()
+                .bg(t[item.dot] ?? color),
+        );
     if (label) content.child(div().min_w(0).truncate().child(label));
     if (item.detail)
         content.child(
@@ -49,31 +60,42 @@ export function renderItem(item, options = {}) {
                 ),
         );
 
-    const root = actionable ? Button.new(id) : h_flex().id(id);
-    root.h(24)
-        .px(4)
-        .py(0)
-        .gap(0)
-        .border(0)
-        .rounded(4)
+    // The bar lays items out flush. Padding would round separately from the
+    // gaps at each zoom, so the hover area is positioned outside the layout.
+    const outset = options.flush ? HOVER_PADDING : 0;
+    const tooltip = item.tooltip ?? item.label;
+    const root = h_flex()
+        .id(actionable ? `${id}-content` : id)
+        .relative()
+        .h(24)
+        .px(HOVER_PADDING - outset)
         .min_w(0)
         .text_size(11.8)
         .text_color(color)
-        .items_center()
-        .justify_start()
-        .flex_none()
-        .child(content);
+        .flex_none();
     if (options.width !== undefined) root.w(options.width);
-    if (!options.measure) root.tooltip(item.tooltip ?? item.label);
     if (actionable)
-        root.accessibility_label(item.tooltip ?? item.label)
-            .hover((style) => style.bg(t.hover))
-            .on_click((_event, cx) => {
-                cx.stop_propagation();
-                if (options.onAction) options.onAction(cx);
-                else performAction(item.action, cx);
-            });
-    return root;
+        root.child(
+            Button.new(id)
+                .absolute()
+                .top(0)
+                .bottom(0)
+                .left(-outset)
+                .right(-outset)
+                .p(0)
+                .border(0)
+                .rounded(4)
+                .tooltip(tooltip)
+                .accessibility_label(tooltip)
+                .hover((style) => style.bg(t.hover))
+                .on_click((_event, cx) => {
+                    cx.stop_propagation();
+                    if (options.onAction) options.onAction(cx);
+                    else performAction(item.action, cx);
+                }),
+        );
+    else if (!options.measure) root.tooltip(tooltip);
+    return root.child(content);
 }
 
 export function itemKey(bar, item) {

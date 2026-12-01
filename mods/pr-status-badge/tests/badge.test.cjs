@@ -105,7 +105,7 @@ test("standalone and bar presentations share PR state icons, colors and client-s
             `mods/pr-status-badge/icons/${icon}-16.svg`,
         ]);
         assert.ok(existsSync(join(__dirname, `../icons/${icon}-16.svg`)));
-        tree.click(
+        tree.children[0].click(
             {},
             { stop_propagation() {}, open_url: (value) => h.links.push(value) },
         );

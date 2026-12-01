@@ -23,7 +23,7 @@ export default class BranchStatus extends View {
             ? {
                   label,
                   tooltip: label,
-                  icon: "mods/status-branch/icons/branch.svg",
+                  icon: "mods/workspace-chrome/branch.svg",
                   minWidth: 64,
                   maxWidth: 240,
                   priority: 80,

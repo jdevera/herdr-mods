@@ -64,6 +64,8 @@ independently, so text, icons, colors and clicks share one implementation.
 | `label`                | Required full label.                                                                   |
 | `compactLabel`         | Optional short label; empty text gives an icon-only form.                              |
 | `icon`                 | Optional SVG path relative to Herdr's app home; keep assets in the package's `icons/`. |
+| `compactIcon`          | Optional icon for the compact form; defaults to `icon`.                                |
+| `dot`                  | Optional semantic theme color for a small status dot before the label.                 |
 | `tooltip`              | Full description available even when text truncates.                                   |
 | `color`                | Herdr semantic theme color name; defaults to `muted`.                                  |
 | `detail`               | Optional `{label, compactLabel?, color}` for an attention count.                       |

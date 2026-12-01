@@ -39,10 +39,11 @@ export default class CommandsStatus extends View {
     render() {
         const key = shortcut();
         const item = {
-            label: key ? `${key} Commands` : "Commands",
+            label: key ? `${key}  commands` : "commands",
             compactLabel: "",
             tooltip: key ? `Commands (${key})` : "Commands",
-            icon: "mods/status-commands/icons/commands.svg",
+            compactIcon: "mods/status-commands/icons/commands.svg",
+            color: "dim",
             priority: 10,
             action: { command: "app.palette" },
         };

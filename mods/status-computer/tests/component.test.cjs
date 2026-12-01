@@ -86,7 +86,10 @@ test("standalone use needs no status bar and retains its own assets and actions"
     const h = harness();
     const tree = h.mod.render();
     assert.equal(h.writes.length, 0);
-    for (const icon of h.icons)
+    // Stock icons ship with Herdr; every other icon must be in this package.
+    for (const icon of h.icons.filter(
+        (path) => !path.startsWith("mods/workspace-chrome/"),
+    ))
         assert.ok(
             existsSync(
                 join(
@@ -100,7 +103,7 @@ test("standalone use needs no status bar and retains its own assets and actions"
             ),
         );
     if (name === "status-commands") {
-        tree.click({}, { stop_propagation() {} });
+        tree.children[0].click({}, { stop_propagation() {} });
         assert.equal(h.commands[0][0], "app.palette");
     }
 });
@@ -149,6 +152,6 @@ test("live data changes publish the current component without a polling timer", 
         assert.equal(current().keepVisible, true);
         assert.equal(current().detail.color, "blocked");
     } else {
-        assert.equal(current().label, "⌘⇧P Commands");
+        assert.equal(current().label, "⌘⇧P  commands");
     }
 });

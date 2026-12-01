@@ -17,17 +17,20 @@ export default class AgentStatus extends View {
         const blocked = list.filter(
             (agent) => agent.status === "blocked",
         ).length;
+        const noun = list.length === 1 ? "agent" : "agents";
+        const needs = blocked === 1 ? "needs" : "need";
+
         const item = {
-            label: `${list.length} agents`,
+            label: `${list.length} ${noun}`,
             compactLabel: String(list.length),
-            tooltip: `${list.length} agents across all spaces${blocked ? ` · ${blocked} needs you` : ""}`,
-            icon: "mods/status-agents/icons/agents.svg",
+            tooltip: `${list.length} ${noun} across all spaces${blocked ? ` · ${blocked} ${needs} you` : ""}`,
+            dot: "dim",
             priority: blocked ? 100 : 70,
             keepVisible: blocked > 0,
         };
         if (blocked)
             item.detail = {
-                label: `· ${blocked} needs you`,
+                label: `· ${blocked} ${needs} you`,
                 compactLabel: `· ${blocked}!`,
                 color: "blocked",
             };

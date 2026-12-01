@@ -34,6 +34,9 @@ function validItem(item) {
         (item.compactLabel === undefined ||
             typeof item.compactLabel === "string") &&
         (item.icon === undefined || typeof item.icon === "string") &&
+        (item.compactIcon === undefined ||
+            typeof item.compactIcon === "string") &&
+        (item.dot === undefined || typeof item.dot === "string") &&
         (item.color === undefined || typeof item.color === "string") &&
         (item.detail === undefined ||
             (item.detail &&
@@ -184,6 +187,7 @@ export default class StatusBar extends View {
                         id: `probe-${item.id}-${variant}`,
                         variant,
                         measure: true,
+                        flush: true,
                     }),
                 )
         );
@@ -247,6 +251,7 @@ export default class StatusBar extends View {
                             renderItem(item, {
                                 id: `item-${item.id}`,
                                 variant: item.variant,
+                                flush: true,
                                 // Unshortened items keep their natural width.
                                 width:
                                     item.variant === "compact" ||

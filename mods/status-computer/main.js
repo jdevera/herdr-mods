@@ -20,7 +20,7 @@ export default class ComputerStatus extends View {
             label,
             compactLabel: "",
             tooltip: label,
-            icon: `mods/status-computer/icons/${space?.machine ? "server" : "computer"}.svg`,
+            icon: `mods/workspace-chrome/${space?.machine ? "server" : "monitor"}.svg`,
             priority: 20,
             minWidth: 60,
             maxWidth: 220,
