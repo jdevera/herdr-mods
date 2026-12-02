@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { PROJECT } from "../scripts/mods.ts";
+import { isolatedEnvironment } from "./environment.ts";
 
 const chezmoi = process.env.HERDR_MODS_CHEZMOI ?? "chezmoi";
 const available =
@@ -64,12 +65,11 @@ test(
                     ...args,
                 ],
                 {
-                    env: {
-                        ...process.env,
+                    env: isolatedEnvironment({
                         HERDR_MODS_HOME: profile,
                         HERDR_MODS_CHEZMOI: chezmoi,
                         XDG_CONFIG_HOME: other,
-                    },
+                    }),
                     encoding: "utf8",
                 },
             );

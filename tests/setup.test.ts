@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { PROJECT } from "../scripts/mods.ts";
+import { isolatedEnvironment } from "./environment.ts";
 
 const chezmoi = process.env.HERDR_MODS_CHEZMOI ?? "chezmoi";
 const available =
@@ -31,11 +32,10 @@ test("bootstrap fails early with actionable dependency hints", (t) => {
         [join(PROJECT, "setup.sh"), "--source", PROJECT],
         {
             encoding: "utf8",
-            env: {
-                ...process.env,
+            env: isolatedEnvironment({
                 PATH: temp,
                 HERDR_MODS_HOME: join(temp, "profile"),
-            },
+            }),
         },
     );
 
@@ -113,13 +113,12 @@ if(process.argv[2]==='ci') {
             join(source, "mods/pr-panel/build-fixture.cjs"),
             `const fs=require('node:fs');fs.mkdirSync('bin',{recursive:true});const n=fs.existsSync('bin/count')?Number(fs.readFileSync('bin/count'))+1:1;fs.writeFileSync('bin/count',String(n));fs.writeFileSync('bin/fixture',fs.readFileSync('input.txt'));`,
         );
-        const env = {
-            ...process.env,
+        const env = isolatedEnvironment({
             PATH: `${bin}:${process.env.PATH}`,
             HERDR_MODS_HOME: profile,
             HERDR_MODS_CHEZMOI: chezmoi,
             XDG_DATA_HOME: join(temp, "data"),
-        };
+        });
 
         const run = (
             command: string,
